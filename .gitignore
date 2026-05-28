@@ -1,0 +1,37 @@
+# Local working folder (notes, prompts, sample inputs/outputs, slides)
+git.ignore/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+env/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Run artifacts
+*.log
+*.tmp
+tmp/
+output/
+results/
+
+# Large data files we never want to push
+*.cif
+*.pdb
+*.h5
+*.hdf5
+*.npz
