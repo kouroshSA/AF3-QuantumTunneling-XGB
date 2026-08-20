@@ -66,7 +66,7 @@ def parse_cif_with_gemmi(cif_path: str):
                     x, y, z = atom.pos.x, atom.pos.y, atom.pos.z
                     b = atom.b_iso
                     occ = atom.occ
-                    altloc = atom.altloc.strip() if atom.altloc else ""
+                    altloc = (atom.altloc or "").replace("\x00", "").strip()  # Boltz CIF: empty altloc == null byte
                     atoms.append(dict(model_id=model_id, chain_id=ch, resseq=resseq, icode=icode, resname=resname,
                                       atom_name=name, x=x, y=y, z=z, bfactor=b, occupancy=occ, altloc=altloc))
                     residues[res_key]['atom_count'] += 1
