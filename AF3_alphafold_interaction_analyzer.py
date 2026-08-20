@@ -385,6 +385,8 @@ def main():
     parser = argparse.ArgumentParser(description='Analyze AlphaFold3 Multimer interactions in batch')
     parser.add_argument('destination', type=str,
                         help='Destination folder containing AlphaFold3 multimer predictions')
+    parser.add_argument('--keep-legacy-cols', action='store_true',
+                        help='also emit Category, N_Chains, Total_Length (dropped by default)')
     args = parser.parse_args()
 
     destination = Path(args.destination)
@@ -450,9 +452,10 @@ def main():
             'Best_Ranking', 'Avg_Ranking', 'SD_Ranking', 'High_Ranking', 'Low_Ranking',
             'Best_pLDDT', 'Avg_pLDDT', 'SD_pLDDT', 'High_pLDDT', 'Low_pLDDT',
             'Best_PAE', 'Avg_PAE', 'SD_PAE', 'High_PAE', 'Low_PAE',
-            'Category', 'N_Chains', 'Total_Length'
         ]
-        writer = csv.DictWriter(csvfile, fieldnames=fieldnames)
+        if getattr(args, 'keep_legacy_cols', False):
+            fieldnames += ['Category', 'N_Chains', 'Total_Length']
+        writer = csv.DictWriter(csvfile, fieldnames=fieldnames, extrasaction='ignore')
         writer.writeheader()
 
         for interaction in all_interactions:
