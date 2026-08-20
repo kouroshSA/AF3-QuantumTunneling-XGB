@@ -106,15 +106,22 @@ def coerce_numeric(df: pd.DataFrame, cols: list):
 
 # -------------------- Modeling Helpers --------------------
 
-def choose_threshold(y_true, prob, strategy="f1"):
+def choose_threshold(y_true, prob, strategy="youden"):
     if strategy.startswith("fixed:"):
         try:
             return float(strategy.split(":", 1)[1])
         except Exception:
             return 0.5
+    if strategy == "youden":
+        # Youden's J: threshold maximizing TPR - FPR (balanced operating point).
+        # NOTE: with very small N / weakly-separated classes this can be unstable;
+        # pass --threshold_strategy f1 for the F1-optimal alternative.
+        fpr, tpr, thr = roc_curve(y_true, prob)
+        t = float(thr[int(np.argmax(tpr - fpr))])
+        return t if np.isfinite(t) else 0.5
+    # F1-optimal (--threshold_strategy f1)
     prec, rec, thr = precision_recall_curve(y_true, prob)
     thr = np.append(thr, 1.0)  # align lengths
-    # Use F1-opt (robust for small N). Youden via ROC is often unstable at small N.
     f1_vals = 2 * (prec * rec) / (prec + rec + 1e-9)
     idx = np.nanargmax(f1_vals)
     return float(thr[idx])
@@ -366,7 +373,8 @@ def main():
     ap.add_argument("--feature_mode", type=str, default="intersection", choices=["intersection", "union"])
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--cv_splits", type=int, default=5)
-    ap.add_argument("--threshold_strategy", type=str, default="f1")
+    ap.add_argument("--threshold_strategy", type=str, default="youden",
+                    help="youden (default; balanced TPR-FPR), f1, or fixed:<value>")
 
     # Practical defaults (overridable)
     ap.add_argument("--n_estimators", type=int, default=800)
